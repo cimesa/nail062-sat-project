@@ -1,4 +1,5 @@
 import sys
+import subprocess
 
 class Graph:
     def __init__(self, n: int, edges: set[tuple[int,int]]) -> None:
@@ -203,7 +204,25 @@ def dimacs_cnf_from_cnf(n: int, clauses: list[list[int]]) -> str:
             dimacs += f'{literal} '
         dimacs += '0\n'
     return dimacs
-               
+
+def run_glucose(solver_path: str, dimacs_cnf_str: str) -> tuple[str, list[int]]:
+    result = subprocess.run([solver_path, '-model'], input=dimacs_cnf_str, capture_output=True, text=True)
+    status = ''
+    model: list[int] = []
+    
+    for line in result.stdout.split('\n'):
+        stripped_line = line.strip()
+        if len(stripped_line) >= 2 and stripped_line[0] == 's' and stripped_line[1] == ' ':
+            status = stripped_line[2:]
+        elif len(stripped_line) >= 2 and stripped_line[0] == 'v' and stripped_line[1] == ' ':
+            string_model = stripped_line[2:].split()
+            for encoding in string_model:
+                value = int(encoding)
+                if value != 0:
+                    model.append(value)
+    
+    return status, model
+           
 lines = input_to_lines(sys.argv[1])
 graph1, index = parse_graph(lines, 0)
 if index == -1:
@@ -213,15 +232,20 @@ graph2, index = parse_graph(lines, index)
 if index == -1:
     sys.exit()
     
-#if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
- #   print('Not Isomorphic')
-  #  sys.exit()
+if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
+    print('Not Isomorphic')
+    sys.exit()
 
 isomorphism_encoder = IsomorphismEncoder(graph1, graph2)
 clauses = isomorphism_encoder.encode()
-print(clauses)
-dimacs_cnf_string = dimacs_cnf_from_cnf(graph1.n, clauses)
-print(dimacs_cnf_string)
 
-print('Graph 1:', graph1.n, graph1.m, graph1.edges)
-print('Graph 2:', graph2.n, graph2.m, graph2.edges)
+dimacs_cnf_string = dimacs_cnf_from_cnf(graph1.n, clauses)
+
+status, model = run_glucose('./glucose.exe', dimacs_cnf_string)
+
+if status == 'SATISFIABLE':
+    isomorphism = isomorphism_encoder.decode(model)
+    print('Isomorphic')
+    print(isomorphism)
+else:
+    print('Not Isomorphic')
