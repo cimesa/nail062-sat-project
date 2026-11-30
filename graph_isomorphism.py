@@ -195,7 +195,15 @@ def input_to_lines(filepath: str) -> list[str]:
             if stripped_line != '':
                 lines.append(stripped_line)
     return lines
-                
+
+def dimacs_cnf_from_cnf(n: int, clauses: list[list[int]]) -> str:
+    dimacs = f'p cnf {n*n} {len(clauses)}\n'
+    for clause in clauses:
+        for literal in clause:
+            dimacs += f'{literal} '
+        dimacs += '0\n'
+    return dimacs
+               
 lines = input_to_lines(sys.argv[1])
 graph1, index = parse_graph(lines, 0)
 if index == -1:
@@ -205,11 +213,15 @@ graph2, index = parse_graph(lines, index)
 if index == -1:
     sys.exit()
     
-if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
-    print('Not Isomorphic')
-    sys.exit()
+#if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
+ #   print('Not Isomorphic')
+  #  sys.exit()
 
 isomorphism_encoder = IsomorphismEncoder(graph1, graph2)
 clauses = isomorphism_encoder.encode()
-# print('Graph 1:', graph1.n, graph1.m, graph1.edges)
-# print('Graph 2:', graph2.n, graph2.m, graph2.edges)
+print(clauses)
+dimacs_cnf_string = dimacs_cnf_from_cnf(graph1.n, clauses)
+print(dimacs_cnf_string)
+
+print('Graph 1:', graph1.n, graph1.m, graph1.edges)
+print('Graph 2:', graph2.n, graph2.m, graph2.edges)
