@@ -23,7 +23,116 @@ class Graph:
     def degree(self, u: int) -> int:
         return len(self.adj[u])
 
-
+class Isomorphism:
+    def __init__(self, graph1: Graph, graph2: Graph, mapping: list[int]) -> None:
+        self.g1 = graph1
+        self.g2 = graph2
+        self.n = self.g1.n
+        self.mapping = mapping
+        
+    def __repr__(self) -> str:
+        result = ''
+        for u in range(self.n):
+            v = self.mapping[u]
+            if u > 0:
+                result += '\n'
+            result += f'{u} -> {v}'
+        return result
+class IsomorphismEncoder:
+    def __init__(self, graph1: Graph, graph2: Graph) -> None:
+        self.g1 = graph1
+        self.g2 = graph2
+        self.n = graph1.n
+    
+    # +1 as 0 for glucose
+    def literal_id_encoder(self, u: int,  v: int) -> int:
+        pair_value = u * self.n + v
+        return pair_value + 1
+    
+    def literal_id_decoder(self, literal_id: int) -> tuple[int, int]:
+        pair_value = literal_id - 1
+        u = pair_value // self.n
+        v = pair_value % self.n
+        return u, v
+    
+    #inner list represents a clause of literal (whose ids are obtained via above mapping)
+    #outer list is a CNF formula
+    
+    def encode(self) -> list[list[int]]:
+        clauses: list[list[int]] = []
+        
+        for u in range(self.n):
+            
+            # u, from Graph 1, maps to at least one v, in Graph 2.
+            # Consequently, we can make a clause consisting of (u,v) forall v in Graph 2. This clause has to be true in CNF form, 
+            # forcing at least one of the pair literals to be true 
+             
+            clause: list[int] = []
+            for v in range(self.n):
+                literal = self.literal_id_encoder(u, v)
+                clause.append(literal)
+            clauses.append(clause)    
+            
+            # u, from Graph 1, cannot be mapped at the same time both to v1 and v2, where v1, v2 in Graph 2. 
+            # Consequently, for every distinct pairs of v1 != v2, we can make a clause that not (u,v1) or not (u,v2). 
+            # Only case when this is false is when u is mapped both to v1 and v2.
+        
+            for v1 in range(self.n):
+                for v2 in range(v1 + 1, self.n):
+                    first_negation = (-1) * self.literal_id_encoder(u, v1)
+                    second_negation = (-1) * self.literal_id_encoder(u, v2)
+                    clause = [first_negation, second_negation]
+                    clauses.append(clause)
+                    
+        # we do symmetrically for each v:
+        
+        for v in range(self.n):
+             
+            clause: list[int] = []
+            for u in range(self.n):
+                literal = self.literal_id_encoder(u, v)
+                clause.append(literal)
+            clauses.append(clause)    
+        
+            for u1 in range(self.n):
+                for u2 in range(u1 + 1, self.n):
+                    first_negation = (-1) * self.literal_id_encoder(u1, v)
+                    second_negation = (-1) * self.literal_id_encoder(u2, v)
+                    clause = [first_negation, second_negation]
+                    clauses.append(clause)
+                    
+        # At this point we have enconded that each vertex in Graph 1 is mapped to at least one vertex in Graph 2 and at most one vertex in Graph 2,
+        # and the same for all vertices in Graph 2
+        # But this vertex bijecion doesn't doesn't yet satisfy anything regarding edges in two graphs
+        
+        # for every distinct pair of vertices u_1 < u_2 in Graph 1, we note their state 
+        # we check every pair v_1 != v_2 in Graph 2 (ordered) and compare the state of edges
+        # if opposite states of (u_1, u_2,) and (v_1, v_2) then add 
+        # that mapping both u_1 -> v_1 and u_2 -> v_2 would break the isomorphism an edge difference would exist
+        
+        for u1 in range(self.n):
+            for u2 in range(u1 + 1, self.n):
+                edge1_state = self.g1.has_edge(u1, u2)
+                for v1 in range(self.n):
+                    for v2 in range(self.n):
+                        if v1 != v2:
+                            edge2_state = self.g2.has_edge(v1,v2)
+                            if edge1_state != edge2_state:
+                                first_negation = (-1) * self.literal_id_encoder(u1, v1)
+                                second_negation = (-1) * self.literal_id_encoder(u2, v2)
+                                clause = [first_negation, second_negation]
+                                clauses.append(clause)
+        
+        return clauses
+                   
+    def decode(self, model: list[int]) -> Isomorphism:
+        mapping: list[int] = [-1] * self.n
+        for literal in model:
+            if literal > 0: 
+                u, v = self.literal_id_decoder(literal)
+                mapping[u] = v
+        return Isomorphism(self.g1, self.g2, mapping)
+                   
 def parse_graph(lines: list[str], index: int) -> tuple[Graph, int]:
     empty = Graph(0, set())
     
@@ -99,6 +208,8 @@ if index == -1:
 if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
     print('Not Isomorphic')
     sys.exit()
-    
-print('Graph 1:', graph1.n, graph1.m, graph1.edges)
-print('Graph 2:', graph2.n, graph2.m, graph2.edges)
+
+isomorphism_encoder = IsomorphismEncoder(graph1, graph2)
+clauses = isomorphism_encoder.encode()
+# print('Graph 1:', graph1.n, graph1.m, graph1.edges)
+# print('Graph 2:', graph2.n, graph2.m, graph2.edges)
