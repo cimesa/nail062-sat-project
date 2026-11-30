@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Glucose 4.2 binaries & runtime DLLs
+*.cnf
+*.exe
+*.dll
