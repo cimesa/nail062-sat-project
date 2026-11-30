@@ -20,8 +20,8 @@ $$ \lbrace u_1, u_2 \rbrace \in E_1 \iff \lbrace \pi(u_1), \pi(u_2) \rbrace \in 
 
 ### Decision Variables
 
-I chose to introduce $n^2$ Boolean decision variables $\forall u \in V_1 \forall v \in V_2: x_{u,v} \in \{0,1\}$, where:
-$$ x_{u,v} = 1 \iff \pi(u) = v$$ 
+I chose to introduce $n^2$ Boolean decision variables ($\forall u \in V_1)( \forall v \in V_2): x_{u,v} \in \{0,1\}$, where:
+$ x_{u,v} = 1 \iff \pi(u) = v $ 
 
 ### Constraints
 
