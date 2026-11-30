@@ -16,7 +16,7 @@ If $n_1 \neq n_2$ or $m_1 \neq m_2$, it immediately follows that graphs cannot b
 
 Determine whether there exists a bijection $\pi : V_1 \to V_2$ such that for all distinct vertices $u_1,u_2 \in V_1$: 
 
-$$ \{u_1, u_2\} \in E_1 \iff \{\pi(u_1), \pi(u_2)\} \in E_2 $$
+$$ \lbrace u_1, u_2 \rbrace \in E_1 \iff \lbrace \pi(u_1), \pi(u_2) \rbrace \in E_2 $$
 
 ### Decision Variables
 
@@ -29,19 +29,19 @@ There exist two real constraints. First being ensuring that the mapping is a bij
 
 1. Each vertex $u \in V_1$ maps to at lest one $v \in V_2$ 
     $$\forall u \in [0, n-1]: \sum_{v=0}^{n-1} x_{u, v} \ge 1 $$
-2. Each vertex $u in V_1$ maps to at most one %v \in V_2$.
+2. Each vertex $u \in V_1$ maps to at most one $v \in V_2$.
     $$\forall u \in [0, n-1] \forall 0 \le v_1 < v_2 < n: x_{u, v_1} + x_{u, v_2} \le 1 $$
 3. Each vertex $v \in V_2$ maps to at lest one $u \in V_1$.
     $$\forall v \in [0, n-1]: \sum_{u=0}^{n-1} x_{u, v} \ge 1 $$
-4. Each vertex $v in V_2$ maps to at most one %u \in V_1$.
-   $$\forall v \in [0, n-1],\forall 0 \le u_1 < u_2 < n: x_{u_1, v} + x_{u_2, v} \le 1 $$
+4. Each vertex $v \in V_2$ maps to at most one $ u \in V_1 $.
+   $$ \forall v \in [0, n-1],\forall 0 \leq u_1 < u_2 < n: x_{u_1, v} + x_{u_2, v} \le 1 $$
 
 The adjacency preservation criteria can be written written as:
 
-For every unordered pair $0 \le u_1 < u_2 < n$ and every ordered pair $v_1 \neq v_2 \in [0, n-1]$, if $(\{u_1, u_2\} \in E_1) \neq (\{v_1, v_2\} \in E_2)$, then $u_1$ and $u_2$ cannot simultaneously map to $v_1$ and $v_2$, i.e. $x_{u_1, v_1} + x_{u_2, v_2} \le 1$.
+For every unordered pair $0 \leq u_1 < u_2 < n$ and every ordered pair $v_1 \neq v_2 \in [0, n-1]$, if $( \lbrace u_1, u_2 \rbrace \in E_1) \neq (\lbrace v_1, v_2 \rbrace \in E_2)$, then $u_1$ and $u_2$ cannot simultaneously map to $v_1$ and $v_2$, i.e. $x_{u_1, v_1} + x_{u_2, v_2} \le 1$.
 
 ---
 
-
+## 2. 
 
 
