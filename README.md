@@ -20,7 +20,7 @@ $$ \lbrace u_1, u_2 \rbrace \in E_1 \iff \lbrace \pi(u_1), \pi(u_2) \rbrace \in 
 
 ### Decision Variables
 
-I chose to introduce $n^2$ Boolean decision variables ($\forall u \in V_1)( \forall v \in V_2): x_{u,v} \in \lbrace 0,1 \rbrace, \text{where} x_{u,v}=1 \iff \pi(u)=v$
+I chose to introduce $n^2$ Boolean decision variables $(\forall u \in V_1)( \forall v \in V_2): x_{u,v} \in \lbrace 0,1 \rbrace, \text{ where } x_{u,v}=1 \iff \pi(u)=v$
 
 ### Constraints
 
@@ -29,11 +29,11 @@ There exist two real constraints. First being ensuring that the mapping is a bij
 1. Each vertex $u \in V_1$ maps to at lest one $v \in V_2$:
     $$(\forall u \in [0, n-1]): \sum_{v=0}^{n-1} x_{u, v} \ge 1 $$
 2. Each vertex $u \in V_1$ maps to at most one $v \in V_2$:
-    $$\forall u \in [0, n-1] \text{and} 0 \le v_1 < v_2 < n: x_{u, v_1} + x_{u, v_2} \le 1 $$
+    $$\forall u \in [0, n-1], 0 \le v_1 < v_2 < n: x_{u, v_1} + x_{u, v_2} \le 1 $$
 3. Each vertex $v \in V_2$ maps to at lest one $u \in V_1$:
     $$(\forall v \in [0, n-1]): \sum_{u=0}^{n-1} x_{v, u} \ge 1 $$
 4. Each vertex $v \in V_2$ maps to at most one $u \in V_1$:
-    $$\forall v \in [0, n-1] \text{and} 0 \le u_1 < u_2 < n: x_{v, u_1} + x_{v, u_2} \le 1 $$
+    $$\forall v \in [0, n-1], 0 \le u_1 < u_2 < n: x_{v, u_1} + x_{v, u_2} \le 1 $$
 
 The adjacency preservation criteria can be written written as:
 
@@ -114,4 +114,14 @@ Isomorphic
 
 ## 4. Tests
 
+All tests are located in the `tests` directory. The three primary benchmark instances are:
 
+1. ** Small human-verifiable SAT test (`tests/test_small_human_verifiable_SAT.txt`) **
+    Two isomorphic graphs with 3 vertices and 1 edge each, and a clear bijection between the vertices of two edges and arbitrary pairing(s) otherwise is visible. The expected output is `Isomorphic` with a valid mapping, which the program produces.
+
+2. ** Small human-verifiable UNSAT test (`tests/test_small_human_verifiable_UNSAT.txt`) **
+    Two non-isomorphic graphs with 4 vertices and 2 edges each, and a clear difference in terms of structure, i.e., the first graphs consists of two isolated edges, while in the second graph two edges form a path. The expected output is `Not Isomorphic`, which the program produces.
+
+3. ** Hard SAT instance (tests/
+
+In addition to the above three tests, I have also included other auxiliary tests, to test Error production. These include: `test_duplicate_edges.txt`, `test_intermediate_test.txt`, `test_invalid_edge.txt`, `test_invalid_ints1.txt`, `test_invalid_ints2.txt`, `test_not_graph.txt`, `test_trivial_isomorphic.txt`, `test_trivial_not_isomorphic.txt`, `test_trivial_not_isomorphic2.txt`, `test_unexpected_end.txt`, `test_vertex_out_of_range.txt`. All of these tests produce the expected messages.
