@@ -14,15 +14,9 @@ class Graph:
         for u, v in edges:
             self.adj[u].add(v)
             self.adj[v].add(u)
-    
-    def edge_count(self) -> int:
-        return self.m
 
     def has_edge(self, u: int, v: int) -> bool:
         return v in self.adj[u]
-    
-    def degree(self, u: int) -> int:
-        return len(self.adj[u])
 
 class Isomorphism:
     def __init__(self, graph1: Graph, graph2: Graph, mapping: list[int]) -> None:
