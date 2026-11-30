@@ -1,3 +1,5 @@
+import sys
+
 class Graph:
     def __init__(self, n: int, edges: set[tuple[int,int]]) -> None:
         self.n = n
@@ -19,7 +21,7 @@ class Graph:
         return v in self.adj[u]
     
     def degree(self, u: int) -> int:
-        return len(self.ajd[u])
+        return len(self.adj[u])
 
 
 def parse_graph(lines: list[str], index: int) -> tuple[Graph, int]:
@@ -52,14 +54,14 @@ def parse_graph(lines: list[str], index: int) -> tuple[Graph, int]:
         
         edge_instance = lines[index].split()
         if len(edge_instance) != 2:
-            print(f'parse_graph Error: Expected TWO integers to define the edge, instead got {len(graph_param)} many!')  
+            print(f'parse_graph Error: Expected TWO integers to define the edge, instead got {len(edge_instance)} many!')  
             return empty, -1
     
         u = int(edge_instance[0])
         v = int(edge_instance[1])
         
         if ((u < 0 or u >= n) or (v < 0 or v >= n)):
-            print('parse_graph Error: At least one vertex out of range: u = {u}, v = {v}')
+            print(f'parse_graph Error: At least one vertex out of range: u = {u}, v = {v}')
             return empty, -1
 
         if u == v:
@@ -68,10 +70,35 @@ def parse_graph(lines: list[str], index: int) -> tuple[Graph, int]:
         
         edge = (min(u,v), max(u,v))
         if edge in edges:
-            print('parse_graph Error: in simple graphs duplicate edges are not allowed; Duplicate edge ({u},{v})!')
+            print(f'parse_graph Error: in simple graphs duplicate edges are not allowed; Duplicate edge ({u},{v})!')
             return empty, -1 
         
         edges.add(edge)
         index += 1
     
     return Graph(n, edges), index
+
+def input_to_lines(filepath: str) -> list[str]:
+    lines: list[str] = []
+    with open(filepath, 'r') as file:
+        for line in file:
+            stripped_line = line.strip()
+            if stripped_line != '':
+                lines.append(stripped_line)
+    return lines
+                
+lines = input_to_lines(sys.argv[1])
+graph1, index = parse_graph(lines, 0)
+if index == -1:
+    sys.exit()
+
+graph2, index = parse_graph(lines, index)
+if index == -1:
+    sys.exit()
+    
+if ((graph1.n != graph2.n) or (graph1.m != graph2.m)):
+    print('Not Isomorphic')
+    sys.exit()
+    
+print('Graph 1:', graph1.n, graph1.m, graph1.edges)
+print('Graph 2:', graph2.n, graph2.m, graph2.edges)
