@@ -20,8 +20,7 @@ $$ \lbrace u_1, u_2 \rbrace \in E_1 \iff \lbrace \pi(u_1), \pi(u_2) \rbrace \in 
 
 ### Decision Variables
 
-I chose to introduce $n^2$ Boolean decision variables ($\forall u \in V_1)( \forall v \in V_2): x_{u,v} \in \{0,1\}$, where:
-$ x_{u,v} = 1 \iff \pi(u) = v $ 
+I chose to introduce $n^2$ Boolean decision variables ($\forall u \in V_1)( \forall v \in V_2): x_{u,v} \in \lbrace 0,1 \rbrace, \text{where} x_{u,v}=1 \iff \pi(u)=v$
 
 ### Constraints
 
@@ -30,11 +29,11 @@ There exist two real constraints. First being ensuring that the mapping is a bij
 1. Each vertex $u \in V_1$ maps to at lest one $v \in V_2$:
     $$(\forall u \in [0, n-1]): \sum_{v=0}^{n-1} x_{u, v} \ge 1 $$
 2. Each vertex $u \in V_1$ maps to at most one $v \in V_2$:
-    $$(\forall u \in [0, n-1]) (\forall 0 \le v_1 < v_2 < n): x_{u, v_1} + x_{u, v_2} \le 1 $$
+    $$\forall u \in [0, n-1] \text{and} 0 \le v_1 < v_2 < n: x_{u, v_1} + x_{u, v_2} \le 1 $$
 3. Each vertex $v \in V_2$ maps to at lest one $u \in V_1$:
-    $$(\forall v \in [0, n-1]): \sum_{u=0}^{n-1} x_{u, v} \ge 1 $$
+    $$(\forall v \in [0, n-1]): \sum_{u=0}^{n-1} x_{v, u} \ge 1 $$
 4. Each vertex $v \in V_2$ maps to at most one $u \in V_1$:
-    $$ (\forall v \in [0, n-1]),(\forall 0 \leq u_1 < u_2 < n): x_{u_1, v} + x_{u_2, v} \le 1 $$
+    $$\forall v \in [0, n-1] \text{and} 0 \le u_1 < u_2 < n: x_{v, u_1} + x_{v, u_2} \le 1 $$
 
 The adjacency preservation criteria can be written written as:
 
@@ -110,3 +109,9 @@ Isomorphic
 ```
 2. `Not Isomorphic` if the graphs are not isomorphic.
 3. `parge_graph: Error ...` if the input file is malformed.
+
+---
+
+## 4. Tests
+
+
