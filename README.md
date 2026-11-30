@@ -27,14 +27,14 @@ $ x_{u,v} = 1 \iff \pi(u) = v $
 
 There exist two real constraints. First being ensuring that the mapping is a bijection and adjacency preservation. The bijection constraint can be split into four smaller constraints. Namely,
 
-1. Each vertex $u \in V_1$ maps to at lest one $v \in V_2$ 
-    $$\forall u \in [0, n-1]: \sum_{v=0}^{n-1} x_{u, v} \ge 1 $$
-2. Each vertex $u \in V_1$ maps to at most one $v \in V_2$.
-    $$\forall u \in [0, n-1] \forall 0 \le v_1 < v_2 < n: x_{u, v_1} + x_{u, v_2} \le 1 $$
-3. Each vertex $v \in V_2$ maps to at lest one $u \in V_1$.
-    $$\forall v \in [0, n-1]: \sum_{u=0}^{n-1} x_{u, v} \ge 1 $$
-4. Each vertex $v \in V_2$ maps to at most one $ u \in V_1 $.
-   $$ \forall v \in [0, n-1],\forall 0 \leq u_1 < u_2 < n: x_{u_1, v} + x_{u_2, v} \le 1 $$
+1. Each vertex $u \in V_1$ maps to at lest one $v \in V_2$:
+    $$(\forall u \in [0, n-1]): \sum_{v=0}^{n-1} x_{u, v} \ge 1 $$
+2. Each vertex $u \in V_1$ maps to at most one $v \in V_2$:
+    $$(\forall u \in [0, n-1]) (\forall 0 \le v_1 < v_2 < n): x_{u, v_1} + x_{u, v_2} \le 1 $$
+3. Each vertex $v \in V_2$ maps to at lest one $u \in V_1$:
+    $$(\forall v \in [0, n-1]): \sum_{u=0}^{n-1} x_{u, v} \ge 1 $$
+4. Each vertex $v \in V_2$ maps to at most one $u \in V_1$:
+    $$ (\forall v \in [0, n-1]),(\forall 0 \leq u_1 < u_2 < n): x_{u_1, v} + x_{u_2, v} \le 1 $$
 
 The adjacency preservation criteria can be written written as:
 
