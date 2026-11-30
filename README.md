@@ -42,6 +42,71 @@ For every unordered pair $0 \leq u_1 < u_2 < n$ and every ordered pair $v_1 \neq
 
 ---
 
-## 2. 
+## 2. CNF Encoding
 
+### Chosen Encoding
 
+Each pair $(u, v)$ is mapped to a positive 1-based DIMACS variable, as 0 is reserved for the clause terminator in DIMACS, as follows:
+$$ \text{id_literal}_(u, v) = u \cdot n + v + 1} $$, which belongs in [1,n^2].
+
+Inverse decoding from a positive literal $l$to a pair $(u, v)$ is done as follows:
+$$ u = (l-1) // n, v = (l-1) % n $$
+
+The encoder (`IsomorphicEncoder`) generates the following clauses:
+* Bijection constraints:
+    * For each $u \in [0, n-1]$, add a clause $(x_{u, 0} \lor x_{u, 1} \lor ... \lor x_{u, n-1})$ to ensure that each vertex in $G_1$ maps to at least one vertex in $G_2$.
+    * For each $u \in [0, n-1]$ and for all pairs of distinct vertices $v_1, v_2 \in [0, n-1]$, add a clause $(\lnot x_{u, v_1} \lor \lnot x_{u, v_2})$ to ensure that each vertex in $G_1$ maps to at most one vertex in $G_2$.
+    * For each $v \in [0, n-1]$, add a clause $(x_{0, v} \lor x_{1, v} \lor ... \lor x_{n-1, v})$ to ensure that each vertex in $G_2$ maps to at least one vertex in $G_1$.
+    * For each $v \in [0, n-1]$ and for all pairs of distinct vertices $u_1, u_2 \in [0, n-1]$, add a clause $(\lnot x_{u_1, v} \lor \lnot x_{u_2, v})$ to ensure that each vertex in $G_2$ maps to at most one vertex in $G_1$.
+* Adjacency preservation constraints:
+    * For each unordered pair of distinct vertices $u_1, u_2 \in [0, n-1]$ and for each ordered pair of distinct vertices $v_1, v_2 \in [0, n-1]$, if $(\lbrace u_1, u_2 \rbrace \in E_1) \neq (\lbrace v_1, v_2 \rbrace \in E_2)$, add a clause $(\lnot x_{u_1, v_1} \lor \lnot x_{u_2, v_2})$ to ensure that the adjacency is preserved.
+
+In total, the formula uses $n^2$ variables and $O(n^4)$ clauses.
+
+---
+
+## 3. User Documentation
+
+### Prerequisites
+
+* Python 3; standard libraries: `sys` and `subprocess`
+* Glucose 4.2 executable places in the project root directory:
+    * Windows: `./glucose.exe` (default in graph_isomorphism.py)
+    * Linux / macOS: `./glucose` (update of `solver_path` needed in graph_isomorphism.py at line 238)
+
+### Usage
+
+Run the script `graph_isomorphism.py`, from the root repository, with the path to an instance file:
+```bash
+python graph_isomorphism.py <path_to_instance_file>
+```
+### Input Format
+
+The input file describes $G_1$ and $G_2$, sequentially, and should be in the following format:
+```plaintext
+n1 m1
+u1_1 u2_1
+...
+u1_{m1} u2_{m1}
+
+n2 m2
+v1_1 v2_1
+...
+v1_{m2} v2_{m2}
+```
+Where:
+`n1 m1` are the number of vertices and edges in $G_1$, followed by $m_1$ lines of edges, each line containing two integers representing an edge between vertices `u1_i` and `u2_i`. The same format follows for $G_2$.
+
+### Output Format
+
+The output will be either:
+1. `Isomorphic` if the graphs are isomorphic, followed by a mapping of vertices from $V_1$ to $V_2$.
+```plaintext
+Isomorphic
+0 -> 0
+1 -> 3
+2 -> 1
+3 -> 2
+```
+2. `Not Isomorphic` if the graphs are not isomorphic.
+3. `parge_graph: Error ...` if the input file is malformed.
